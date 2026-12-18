@@ -121,13 +121,17 @@ func (c Cache) Check(typ analysis.Type) bool {
 }
 
 // Imports returns the [types.Package.Path] for every
-// types in the cache (removing the duplicates)
-func (c Cache) Imports() []string {
+// types in the cache (removing the duplicates),
+// skipping `inPackage`, which is the package the generated
+// code is written to and must not be imported by itself.
+func (c Cache) Imports(inPackage *types.Package) []string {
 	unique := map[string]bool{}
 	for named := range c {
-		if pkg := named.Obj().Pkg(); pkg != nil {
-			unique[pkg.Path()] = true
+		pkg := named.Obj().Pkg()
+		if pkg == nil || pkg == inPackage {
+			continue
 		}
+		unique[pkg.Path()] = true
 	}
 	var imports []string
 	for k := range unique {

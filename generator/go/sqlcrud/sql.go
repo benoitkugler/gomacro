@@ -52,7 +52,7 @@ func Generate(ana *an.Analysis, generateSets bool) []gen.Declaration {
 		decls = append(decls, ctx.generateTable(ta)...)
 	}
 
-	imports := ctx.cache.Imports()
+	imports := ctx.cache.Imports(ana.Pkg.Types)
 	if !slices.Contains(imports, `"database/sql"`) {
 		imports = append(imports, `"database/sql"`)
 	}

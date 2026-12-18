@@ -21,7 +21,7 @@ func Generate(an *an.Analysis) []gen.Declaration {
 		out = append(out, ctx.generate(an.Types[typ])...)
 	}
 
-	imports := ctx.cache.Imports()
+	imports := ctx.cache.Imports(ctx.srcPkg)
 	out = append(out, gen.Declaration{
 		ID: "aa_header",
 		Content: fmt.Sprintf(`package %s

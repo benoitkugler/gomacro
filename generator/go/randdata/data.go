@@ -25,7 +25,7 @@ func generateWithTarget(ana *an.Analysis, targetPackage *types.Package) []gen.De
 		out = append(out, ctx.generate(ana.Types[typ])...)
 	}
 
-	imports := ctx.cache.Imports()
+	imports := ctx.cache.Imports(targetPackage)
 
 	out = append(out, gen.Declaration{
 		ID: "__header",
