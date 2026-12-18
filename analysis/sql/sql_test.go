@@ -61,6 +61,7 @@ func TestSQL(t *testing.T) {
 	questionTag := NewTable(an.Types[Lookup(an.Pkg, "QuestionTag")].(*analysis.Struct))
 	// ADD UNIQUE(IdQuestion, Tag) and CREATE UNIQUE INDEX(Tag) both yield a selector,
 	// but the index must not change the foreign key handling.
+	// CREATE UNIQUE INDEX is depuplicated
 	Assert(t, len(questionTag.AdditionalUniqueCols()) == 2)
 	Assert(t, len(questionTag.ForeignKeys()) == 1 && !questionTag.ForeignKeys()[0].IsUnique)
 

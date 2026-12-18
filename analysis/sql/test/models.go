@@ -65,6 +65,7 @@ type Question struct {
 
 // gomacro:SQL ADD UNIQUE(IdQuestion, Tag)
 // gomacro:SQL CREATE UNIQUE INDEX index_name ON QuestionTag (Tag)
+// gomacro:SQL CREATE UNIQUE INDEX index_name_2 ON QuestionTag (Tag) WHERE Tag = lower(Tag)
 type QuestionTag struct {
 	Tag        string `json:"tag"`
 	IdQuestion int64  ` gomacro-sql-foreign:"Question" gomacro-sql-on-delete:"CASCADE" json:"id_question"`

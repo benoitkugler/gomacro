@@ -136,6 +136,10 @@ ALTER TABLE question_tags
 
 CREATE UNIQUE INDEX index_name ON question_tags (Tag);
 
+CREATE UNIQUE INDEX index_name_2 ON question_tags (Tag)
+WHERE
+    Tag = lower(Tag);
+
 ALTER TABLE question_tags
     ADD FOREIGN KEY (IdQuestion) REFERENCES questions ON DELETE CASCADE;
 

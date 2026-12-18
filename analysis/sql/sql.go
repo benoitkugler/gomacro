@@ -7,6 +7,7 @@ import (
 	"go/types"
 	"reflect"
 	"regexp"
+	"slices"
 	"strings"
 
 	an "github.com/benoitkugler/gomacro/analysis"
@@ -299,6 +300,9 @@ func (ta Table) AdditionalUniqueCols() [][]Column {
 		foreignKeys[key.F.Field.Name()] = true
 	}
 
+	// make sure we do not repeat the same constraint twice
+	seen := map[string]bool{}
+
 	colsByName := ta.columnsByName()
 
 	var out [][]Column
@@ -307,11 +311,21 @@ func (ta Table) AdditionalUniqueCols() [][]Column {
 		if len(colNames) == 1 && foreignKeys[colNames[0]] {
 			continue
 		}
+		key := columnsKey(colNames)
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
 		out = append(out, ta.columnsForNames(colsByName, colNames))
 	}
 	// Unique indexes do not set ForeignKey.IsUnique, so their columns
 	// are all included here, including foreign keys.
 	for _, colNames := range ta.indexUniqueCols {
+		key := columnsKey(colNames)
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
 		out = append(out, ta.columnsForNames(colsByName, colNames))
 	}
 	return out
@@ -327,6 +341,12 @@ func (ta Table) columnsForNames(colsByName map[string]Column, colNames []string)
 		}
 	}
 	return cols
+}
+
+func columnsKey(names []string) string {
+	names = slices.Clone(names)
+	slices.Sort(names)
+	return strings.Join(names, "##")
 }
 
 // SelectKeys returns a list of keys for which 'SelectByXXX' and 'DeleteByXXX' functions
