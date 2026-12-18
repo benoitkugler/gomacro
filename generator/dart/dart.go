@@ -143,15 +143,16 @@ func (buf buffer) generate(typ an.Type, parentOutputFile string) string {
 		decl, importS := buf.codeForNamed(typ)
 		file.add(decl, importS)
 	case *an.Basic:
-		file.add(codeForBasic(typ))
+		decl, importS := buf.codeForBasic(typ)
+		file.add(decl, importS)
 	case *an.Time:
 		file.add(codeForTime(typ))
 	case *an.Array:
-		decl, importElem := buf.codeForArray(typ, outfile)
-		file.add(decl, importElem)
+		decl, importElems := buf.codeForArray(typ, outfile)
+		file.add(decl, importElems...)
 	case *an.Map:
-		decl, importKey, importElem := buf.codeForMap(typ, outfile)
-		file.add(decl, importKey, importElem)
+		decl, importSubs := buf.codeForMap(typ, outfile)
+		file.add(decl, importSubs...)
 	case *an.Struct:
 		decl, imports := buf.codeForStruct(typ)
 		file.add(decl, imports...)

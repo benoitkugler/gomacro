@@ -47,6 +47,33 @@ func typeName(typ an.Type) string {
 	}
 }
 
+// jsonHelpersFile returns the name of the output file defining
+// the JSON conversion functions used for [typ], as returned
+// by [jsonID]. It returns "" when those functions are emitted
+// in the same file as the declarations using them.
+// This is required to add the correct imports: for a named type
+// with a basic underlying (e.g. `type RoomID string`), the JSON code
+// calls the predefined `stringFromJson`/`stringToJson` helpers,
+// living in the predefined file, while the typedef itself is
+// generated in the type's own file.
+func (buf buffer) jsonHelpersFile(typ an.Type) string {
+	switch typ := typ.(type) {
+	case *an.Named:
+		switch typ.Underlying.(type) {
+		case *an.Array, *an.Map:
+			// the helpers are generated alongside the typedef
+			return ""
+		default:
+			// basic or time underlying: the helpers are the predefined ones
+			return buf.linker.GetOutput(typ.Underlying.Type())
+		}
+	case *an.Basic, *an.Time:
+		return buf.linker.GetOutput(typ.Type())
+	default:
+		return ""
+	}
+}
+
 func (buf buffer) codeForNamed(typ *an.Named) (gen.Declaration, string) {
 	// type wrapper
 	code := fmt.Sprintf(`
@@ -65,31 +92,44 @@ func (buf buffer) codeForNamed(typ *an.Named) (gen.Declaration, string) {
 	return out, importFile
 }
 
-func codeForBasic(typ *an.Basic) gen.Declaration {
+func (buf buffer) codeForBasic(typ *an.Basic) (gen.Declaration, string) {
+	importFile := buf.linker.GetOutput(typ.Type())
 	// nothing to declare, since basic types are predeclared
-	return gen.Declaration{ID: typeName(typ) + "_json", Content: jsonForBasic(typ)}
+	return gen.Declaration{ID: typeName(typ) + "_json", Content: jsonForBasic(typ)}, importFile
 }
 
-func codeForTime(typ *an.Time) gen.Declaration {
+func codeForTime(_ *an.Time) gen.Declaration {
 	return gen.Declaration{ID: "__DateTime_json", Content: jsonForTime()}
 }
 
-func (buf buffer) codeForArray(typ *an.Array, parentOutputFile string) (gen.Declaration, string) {
+func (buf buffer) codeForArray(typ *an.Array, parentOutputFile string) (gen.Declaration, []string) {
 	out := gen.Declaration{ID: jsonID(typ), Content: jsonForArray(typ)}
 
 	// recurse for the element
 	importS := buf.generate(typ.Elem, parentOutputFile)
-	return out, importS
+	imports := []string{importS}
+	if helpersFile := buf.jsonHelpersFile(typ.Elem); helpersFile != "" {
+		imports = append(imports, helpersFile)
+	}
+	return out, imports
 }
 
-func (buf buffer) codeForMap(typ *an.Map, parentOutputFile string) (gen.Declaration, string, string) {
+func (buf buffer) codeForMap(typ *an.Map, parentOutputFile string) (gen.Declaration, []string) {
 	out := gen.Declaration{ID: jsonID(typ), Content: jsonForMap(typ)}
 
 	// recurse for the key and element
 	importKey := buf.generate(typ.Key, parentOutputFile)
 	importElem := buf.generate(typ.Elem, parentOutputFile)
 
-	return out, importKey, importElem
+	imports := []string{importKey, importElem}
+	if helpersFile := buf.jsonHelpersFile(typ.Key); helpersFile != "" {
+		imports = append(imports, helpersFile)
+	}
+	if helpersFile := buf.jsonHelpersFile(typ.Elem); helpersFile != "" {
+		imports = append(imports, helpersFile)
+	}
+
+	return out, imports
 }
 
 func codeForEnum(typ *an.Enum) gen.Declaration {
@@ -171,6 +211,12 @@ func (buf buffer) codeForUnion(typ *an.Union) (gen.Declaration, []string) {
 	for _, member := range typ.Members {
 		imp := buf.generate(member, buf.linker.GetOutput(typ.Type()))
 		importMembers = append(importMembers, imp)
+
+		// the JSON helpers may be defined in another file
+		// (e.g. predefined.dart for named basic types)
+		if helpersFile := buf.jsonHelpersFile(member); helpersFile != "" {
+			importMembers = append(importMembers, helpersFile)
+		}
 	}
 
 	name := typeName(typ)
@@ -200,6 +246,12 @@ func (buf buffer) codeForStruct(typ *an.Struct) (gen.Declaration, []string) {
 			// recurse
 			importField := buf.generate(field.Type, buf.linker.GetOutput(typ.Name))
 			importForFields = append(importForFields, importField)
+
+			// the JSON helpers may be defined in another file
+			// (e.g. predefined.dart for named basic types)
+			if helpersFile := buf.jsonHelpersFile(field.Type); helpersFile != "" {
+				importForFields = append(importForFields, helpersFile)
+			}
 
 			tn = typeName(field.Type)
 		}

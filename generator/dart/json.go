@@ -85,6 +85,7 @@ func jsonForEnum(en *an.Enum) string {
 }
 
 func jsonForNamed(na *an.Named) string {
+	// only generate for list and maps
 	switch na.Underlying.(type) {
 	case *an.Array, *an.Map:
 	default:
