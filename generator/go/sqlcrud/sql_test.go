@@ -50,9 +50,12 @@ func TestSelectByUniques(t *testing.T) {
 
 	// ADD UNIQUE(Id, IdExercice) is already covered by SelectProgression(tx, id).
 	Assert(t, !strings.Contains(generated, "func SelectProgressionByIdAndIdExercice("))
-	// Constraints without the primary key still get their selector.
+	Assert(t, !strings.Contains(generated, "func DeleteProgressionByIdAndIdExercice("))
+	// Constraints without the primary key still get their selector and delete.
 	Assert(t, strings.Contains(generated, "func SelectQuestionTagByTag("))
+	Assert(t, strings.Contains(generated, "func DeleteQuestionTagByTag("))
 	Assert(t, strings.Contains(generated, "func SelectExerciceQuestionByIdExerciceAndIndex("))
+	Assert(t, strings.Contains(generated, "func DeleteExerciceQuestionByIdExerciceAndIndex("))
 }
 
 func TestGenerate(t *testing.T) {

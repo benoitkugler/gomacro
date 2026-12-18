@@ -371,6 +371,17 @@ func SelectExerciceQuestionByIdExerciceAndIndex(tx DB, idExercice int64, index i
 	return item, true, err
 }
 
+// DeleteExerciceQuestionByIdExerciceAndIndex deletes the item matching the given UNIQUE fields,
+// returning the deleted item if any.
+func DeleteExerciceQuestionByIdExerciceAndIndex(tx DB, idExercice int64, index int) (item ExerciceQuestion, found bool, err error) {
+	row := tx.QueryRow("DELETE FROM exercice_questions WHERE IdExercice = $1 AND Index = $2 RETURNING idexercice, idquestion, bareme, index", idExercice, index)
+	item, err = ScanExerciceQuestion(row)
+	if err == sql.ErrNoRows {
+		return item, false, nil
+	}
+	return item, true, err
+}
+
 func scanOneLink(row scanner) (Link, error) {
 	var item Link
 	err := row.Scan(
@@ -821,6 +832,17 @@ func SelectProgressionQuestionByIdProgressionAndIndex(tx DB, idProgression IdPro
 	return item, true, err
 }
 
+// DeleteProgressionQuestionByIdProgressionAndIndex deletes the item matching the given UNIQUE fields,
+// returning the deleted item if any.
+func DeleteProgressionQuestionByIdProgressionAndIndex(tx DB, idProgression IdProgression, index int) (item ProgressionQuestion, found bool, err error) {
+	row := tx.QueryRow("DELETE FROM progression_questions WHERE IdProgression = $1 AND Index = $2 RETURNING idprogression, idexercice, index, history", idProgression, index)
+	item, err = ScanProgressionQuestion(row)
+	if err == sql.ErrNoRows {
+		return item, false, nil
+	}
+	return item, true, err
+}
+
 func scanOneQuestion(row scanner) (Question, error) {
 	var item Question
 	err := row.Scan(
@@ -1096,9 +1118,31 @@ func SelectQuestionTagByIdQuestionAndTag(tx DB, idQuestion int64, tag string) (i
 	return item, true, err
 }
 
+// DeleteQuestionTagByIdQuestionAndTag deletes the item matching the given UNIQUE fields,
+// returning the deleted item if any.
+func DeleteQuestionTagByIdQuestionAndTag(tx DB, idQuestion int64, tag string) (item QuestionTag, found bool, err error) {
+	row := tx.QueryRow("DELETE FROM question_tags WHERE IdQuestion = $1 AND Tag = $2 RETURNING tag, idquestion", idQuestion, tag)
+	item, err = ScanQuestionTag(row)
+	if err == sql.ErrNoRows {
+		return item, false, nil
+	}
+	return item, true, err
+}
+
 // SelectQuestionTagByTag return zero or one item, thanks to a UNIQUE SQL constraint.
 func SelectQuestionTagByTag(tx DB, tag string) (item QuestionTag, found bool, err error) {
 	row := tx.QueryRow("SELECT tag, idquestion FROM question_tags WHERE Tag = $1", tag)
+	item, err = ScanQuestionTag(row)
+	if err == sql.ErrNoRows {
+		return item, false, nil
+	}
+	return item, true, err
+}
+
+// DeleteQuestionTagByTag deletes the item matching the given UNIQUE fields,
+// returning the deleted item if any.
+func DeleteQuestionTagByTag(tx DB, tag string) (item QuestionTag, found bool, err error) {
+	row := tx.QueryRow("DELETE FROM question_tags WHERE Tag = $1 RETURNING tag, idquestion", tag)
 	item, err = ScanQuestionTag(row)
 	if err == sql.ErrNoRows {
 		return item, false, nil

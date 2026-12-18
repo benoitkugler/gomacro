@@ -504,6 +504,20 @@ func (ctx context) generateSelectByUniques(ta sql.Table, code columnsCode) gen.D
 		`, goTypeName, funcTitle, varDecls, sqlTableName, comparison, varNames,
 			code.sqlColumnNames,
 		)
+
+		content += fmt.Sprintf(`
+		// Delete%[1]sBy%[2]s deletes the item matching the given UNIQUE fields,
+		// returning the deleted item if any.
+		func Delete%[1]sBy%[2]s(tx DB, %[3]s) (item %[1]s, found bool, err error) {
+			row := tx.QueryRow("DELETE FROM %[4]s WHERE %[5]s RETURNING %[6]s", %[7]s)
+			item, err = Scan%[1]s(row)
+			if err == sql.ErrNoRows {
+				return item, false, nil
+			}
+			return item, true, err
+		}
+		`, goTypeName, funcTitle, varDecls, sqlTableName, comparison, code.sqlColumnNames, varNames,
+		)
 	}
 
 	return gen.Declaration{
