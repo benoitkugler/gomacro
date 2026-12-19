@@ -12,112 +12,116 @@ export class Endpoints {
 
   /** Returns an URL with method GET */
   handler() {
-    return this.baseURL + "/const_url_from_package/" + ``;
+    return this.baseURL + `/const_url_from_package/` + ``;
   }
 
   /** Returns an URL with method GET */
   handle1() {
-    return this.baseURL + "const_local_url" + ``;
+    return this.baseURL + `const_local_url` + ``;
   }
 
   /** Returns an URL with method POST */
   HandleExt(query1: string, query2: string) {
     return (
       this.baseURL +
-      "/const_url_from_inner_package/" +
+      `/const_url_from_inner_package/` +
       `?query1=${query1}&query2=${query2}`
     );
   }
 
   /** Returns an URL with method POST */
   handler2() {
-    return this.baseURL + "/const_url_from_inner_package/endpoint" + ``;
+    return this.baseURL + `/const_url_from_inner_package/endpoint` + ``;
   }
 
   /** Returns an URL with method POST */
   Anonymous11448752() {
     return (
       this.baseURL +
-      "/const_url_from_inner_package/endpoint/entoher/const_local_url" +
+      `/const_url_from_inner_package/endpoint/entoher/const_local_url` +
       ``
     );
   }
 
   /** Returns an URL with method POST */
   handler3() {
-    return this.baseURL + "host/const_url_from_inner_package/" + ``;
+    return this.baseURL + `host/const_url_from_inner_package/` + ``;
   }
 
   /** Returns an URL with method POST */
   handler4() {
-    return this.baseURL + "hostendpoint" + ``;
+    return this.baseURL + `hostendpoint` + ``;
   }
 
   /** Returns an URL with method POST */
   handler5() {
-    return this.baseURL + "/string_litteral" + ``;
+    return this.baseURL + `/string_litteral` + ``;
   }
 
   /** Returns an URL with method PUT */
-  handler6() {
-    return this.baseURL + "/with_param/:param" + ``;
+  handler6(pathParams: { param: string }) {
+    return this.baseURL + `/with_param/${pathParams.param}` + ``;
   }
 
   /** Returns an URL with method DELETE */
-  handler7(my_bool: boolean, my_int: Int) {
+  handler7(pathParams: { class: string }, my_bool: boolean, my_int: Int) {
     return (
       this.baseURL +
-      "/special_param_value/:class/route" +
+      `/special_param_value/${pathParams.class}/route` +
       `?my-bool=${my_bool ? "YES" : ""}&my-int=${my_int}`
     );
   }
 
   /** Returns an URL with method DELETE */
-  handler8(query_param1: string, query_param2: string) {
+  handler8(
+    pathParams: { default: string },
+    query_param1: string,
+    query_param2: string,
+  ) {
     return (
       this.baseURL +
-      "/special_param_value/:default/route" +
+      `/special_param_value/${pathParams.default}/route` +
       `?query_param1=${query_param1}&query_param2=${query_param2}`
     );
   }
 
   /** Returns an URL with method POST */
   handlerFiles() {
-    return this.baseURL + "/upload_multiple" + ``;
+    return this.baseURL + `/upload_multiple` + ``;
   }
 
   /** Returns an URL with method GET */
   TopLevel() {
-    return this.baseURL + "/extern function" + ``;
+    return this.baseURL + `/extern function` + ``;
   }
 
   /** Returns an URL with method GET */
   Anonymous11449196() {
-    return this.baseURL + "/func litteral" + ``;
+    return this.baseURL + `/func litteral` + ``;
   }
 
   /** Returns an URL with method POST */
   handler9() {
-    return this.baseURL + "/download" + ``;
+    return this.baseURL + `/download` + ``;
   }
 
   /** Returns an URL with method DELETE */
   handler10(param_name: IdDossier) {
-    return this.baseURL + "/with_generic" + `?param-name=${param_name}`;
+    return this.baseURL + `/with_generic` + `?param-name=${param_name}`;
   }
 
   /** Returns an URL with method GET */
-  Anonymous11449383(token: string) {
-    return this.baseURL + "/with middleware" + `?token=${token}`;
+  Anonymous11449540(token: string) {
+    return this.baseURL + `/with middleware` + `?token=${token}`;
   }
 
   /** Returns an URL with method GET */
   handler11() {
-    return this.baseURL + "/with_json_stream" + ``;
+    return this.baseURL + `/with_json_stream` + ``;
   }
 
   /** Returns an URL with method POST */
   handle1() {
-    return this.baseURL + "/url-only" + ``;
+    return this.baseURL + `/url-only` + ``;
   }
 }

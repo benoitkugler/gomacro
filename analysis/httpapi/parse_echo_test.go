@@ -48,6 +48,17 @@ func TestParse(t *testing.T) {
 		t.Fatal()
 	}
 
+	if apis[14].Group != "Users" || apis[15].Group != "Users" || apis[16].Group != "Users" {
+		t.Fatal()
+	}
+
+	for i, want := range map[int]string{8: "param", 9: "class", 10: "default"} {
+		params := apis[i].Contract.InputPathParams
+		if len(params) != 1 || params[0].Name != want || params[0].Type == nil {
+			t.Fatalf("endpoint %d: expected path param %q, got %+v", i, want, params)
+		}
+	}
+
 	if !apis[17].Contract.IsReturnStream {
 		t.Fatal()
 	}
@@ -57,4 +68,32 @@ func TestParse(t *testing.T) {
 	if apis[11].Contract.InputForm.Files != "documents" {
 		t.Fatalf("expected multiple-file field to be parsed, got %q", apis[11].Contract.InputForm.Files)
 	}
+}
+
+func TestParseWithAnalysis(t *testing.T) {
+	fn := "test/routes.go"
+	pack, err := analysis.LoadSource(fn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	abs, err := filepath.Abs(fn)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	apis, apiAnalysis := ParseEchoWithAnalysis(pack, abs)
+	if apiAnalysis == nil || len(apiAnalysis.Types) == 0 {
+		t.Fatal("no analysis returned for the endpoint types")
+	}
+	for _, ep := range apis {
+		if ep.Contract.Return == nil {
+			continue
+		}
+		goType := ep.Contract.Return.Type()
+		if _, ok := apiAnalysis.Types[goType]; !ok {
+			t.Fatalf("analysis does not contain return type %s", goType)
+		}
+		return
+	}
+	t.Fatal("no endpoint with a return type")
 }

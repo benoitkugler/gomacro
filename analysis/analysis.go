@@ -480,7 +480,7 @@ func (an *Analysis) createType(typ types.Type, ctx context) Type {
 		out.Elem = an.handleType(underlying.Elem(), ctx) // recurse
 		return out
 	case *types.Struct:
-		panic("anonymous structs are not supported")
+		panic("anonymous structs are not supported, got " + typ.String())
 	default:
 		// unhandled type, should not happend on real case
 		panic("unsupported type " + typ.String())

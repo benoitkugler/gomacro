@@ -120,9 +120,9 @@ func routes(e *echo.Echo, ct *controller, ct2 inner.Controller) {
 		return ctx.JSON(200, [][]string{{"a"}, {"b"}})
 	})
 
-	e.POST("/download", ct.handler9)
-	e.DELETE("/with_generic", ct.handler10)
-	e.GET("/with middleware", func(ctx echo.Context) error { return nil }, ct.JWTMiddlewareForQuery())
+	e.POST("/download", ct.handler9)                                                                   // group: Users
+	e.DELETE("/with_generic", ct.handler10)                                                            // group: Users
+	e.GET("/with middleware", func(ctx echo.Context) error { return nil }, ct.JWTMiddlewareForQuery()) // group: Users
 
 	e.GET("/with_json_stream", ct.handler11)
 

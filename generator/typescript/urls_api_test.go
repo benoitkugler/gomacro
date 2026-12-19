@@ -1,8 +1,10 @@
 package typescript
 
 import (
+	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/benoitkugler/gomacro/analysis"
@@ -30,5 +32,25 @@ func Test(t *testing.T) {
 	var fmts generator.Formatters
 	if err := fmts.FormatFile(generator.TypeScript, "test/urls_gen.ts"); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestGenerateURLWithPathParams(t *testing.T) {
+	api := httpapi.Endpoint{
+		Url:    "/users/:id",
+		Method: http.MethodGet,
+		Contract: httpapi.Contract{
+			Name: "GetUser",
+			InputPathParams: []httpapi.TypedParam{
+				{Name: "id", Type: analysis.String},
+			},
+		},
+	}
+	code := generateURL(api)
+	if !strings.Contains(code, "pathParams: {id: string}") {
+		t.Fatalf("path parameters not declared:\n%s", code)
+	}
+	if !strings.Contains(code, "${pathParams.id}") {
+		t.Fatalf("path parameter not interpolated into URL:\n%s", code)
 	}
 }

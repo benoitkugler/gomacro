@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"go/types"
+	"strings"
 
 	"github.com/benoitkugler/gomacro/analysis"
 )
@@ -11,6 +12,7 @@ type Endpoint struct {
 	Url       string
 	Method    string // GET, POST, etc
 	IsUrlOnly bool
+	Group     string // group name from // group: <Name> comment
 	Contract  Contract
 }
 
@@ -40,6 +42,7 @@ type Contract struct {
 
 	InputForm        Form
 	InputQueryParams []TypedParam
+	InputPathParams  []TypedParam // :name placeholders in Endpoint.Url, in order
 
 	IsReturnBlob bool // [Return] is a []byte, interpreted as a file
 
@@ -63,16 +66,21 @@ const (
 	_ specialComment = iota
 	ignore
 	urlOnly
+	group
 )
 
-func newSpecialComment(comment string) specialComment {
+func newSpecialComment(comment string) (specialComment, string) {
+	if strings.HasPrefix(comment, "group:") {
+		return group, strings.TrimSpace(strings.TrimPrefix(comment, "group:"))
+	}
+
 	switch comment {
 	case "":
-		return 0
+		return 0, ""
 	case "ignore":
-		return ignore
+		return ignore, ""
 	case "url-only":
-		return urlOnly
+		return urlOnly, ""
 	default:
 		panic("invalid special comment " + comment)
 	}

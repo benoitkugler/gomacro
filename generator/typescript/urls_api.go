@@ -40,7 +40,7 @@ func generateQuery(params []httpapi.TypedParam) (vars, query string) {
 
 	var queryChunks []string
 	for _, param := range params {
-		varName := strings.ReplaceAll(param.Name, "-", "_")
+		varName := tsParamName(param.Name)
 		vars += fmt.Sprintf("%s: %s,", varName, typeName(param.Type)) // quote for names like "id-1"
 
 		insertVariable := varName
@@ -54,7 +54,11 @@ func generateQuery(params []httpapi.TypedParam) (vars, query string) {
 }
 
 func generateURL(a httpapi.Endpoint) string {
-	params, query := generateQuery(a.Contract.InputQueryParams)
+	queryParams, query := generateQuery(a.Contract.InputQueryParams)
+	params := queryParams
+	if len(a.Contract.InputPathParams) != 0 {
+		params = "pathParams: " + pathParamsType(a.Contract.InputPathParams) + "," + params
+	}
 	const template = `
 	/** Returns an URL with method %[5]s */
  	%[1]s(%[2]s) {

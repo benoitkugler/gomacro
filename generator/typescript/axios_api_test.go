@@ -31,11 +31,22 @@ func TestGenerate1(t *testing.T) {
 					{Name: "arg2bis", Type: analysis.Float},
 					{Name: "arg3", Type: analysis.Bool},
 				},
+				InputPathParams: []httpapi.TypedParam{
+					{Name: "param1", Type: analysis.String},
+				},
 				Return: nil,
 			},
 		},
 	}
-	fmt.Println(GenerateAxios(apis))
+	code := GenerateAxios(apis)
+	fmt.Println(code)
+
+	if !strings.Contains(code, "pathParams: {param1: string}") {
+		t.Fatalf("path parameters not declared:\n%s", code)
+	}
+	if !strings.Contains(code, "${pathParams.param1}") {
+		t.Fatalf("path parameter not interpolated into URL:\n%s", code)
+	}
 }
 
 func TestGenerateMaps(t *testing.T) {

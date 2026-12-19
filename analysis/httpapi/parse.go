@@ -171,8 +171,8 @@ func parseEndpointFunc(arg ast.Expr, pkg *packages.Package) (body *ast.BlockStmt
 }
 
 // resolveTypes list the required types, perform their analysis,
-// and update `endpoints`
-func resolveTypes(rootPkg *packages.Package, endpoints []Endpoint) {
+// and update `endpoints`. It returns the analysis holding the resolved types.
+func resolveTypes(rootPkg *packages.Package, endpoints []Endpoint) *analysis.Analysis {
 	// collect the required types
 	var required []types.Type
 	for _, endpoint := range endpoints {
@@ -183,7 +183,7 @@ func resolveTypes(rootPkg *packages.Package, endpoints []Endpoint) {
 		if ty := endpoint.Contract.returnT; ty != nil {
 			required = append(required, ty)
 		}
-		for _, param := range slices.Concat(endpoint.Contract.InputQueryParams, endpoint.Contract.InputForm.ValueNames) {
+		for _, param := range slices.Concat(endpoint.Contract.InputQueryParams, endpoint.Contract.InputPathParams, endpoint.Contract.InputForm.ValueNames) {
 			if param.type_ == nil {
 				panic(fmt.Sprint(param))
 			}
@@ -205,6 +205,9 @@ func resolveTypes(rootPkg *packages.Package, endpoints []Endpoint) {
 		for j := range ct.InputQueryParams {
 			ct.InputQueryParams[j].resolveType(an)
 		}
+		for j := range ct.InputPathParams {
+			ct.InputPathParams[j].resolveType(an)
+		}
 		for j := range ct.InputForm.ValueNames {
 			ct.InputForm.ValueNames[j].resolveType(an)
 		}
@@ -212,14 +215,14 @@ func resolveTypes(rootPkg *packages.Package, endpoints []Endpoint) {
 			ct.InputForm.JSON.resolveType(an)
 		}
 	}
+	return an
 }
 
 // parse applies the given parser to extract the endpoints, and resolves the types found.
-func parse(pkg *packages.Package, absFilePath string, parser extractor) []Endpoint {
+func parse(pkg *packages.Package, absFilePath string, parser extractor) ([]Endpoint, *analysis.Analysis) {
 	fi := selectFileByPath(pkg, absFilePath)
 	apis := parser.extract(pkg, fi)
-	resolveTypes(pkg, apis)
-	return apis
+	return apis, resolveTypes(pkg, apis)
 }
 
 type extractor interface {
@@ -230,5 +233,13 @@ type echoExtractor struct{}
 
 // ParseEcho scans a file using the Echo framework.
 func ParseEcho(pkg *packages.Package, absFilePath string) []Endpoint {
+	apis, _ := ParseEchoWithAnalysis(pkg, absFilePath)
+	return apis
+}
+
+// ParseEchoWithAnalysis scans a file using the Echo framework and also returns
+// the analysis holding the types referenced by the endpoints. Generators use it
+// to derive the imports required by the generated code.
+func ParseEchoWithAnalysis(pkg *packages.Package, absFilePath string) ([]Endpoint, *analysis.Analysis) {
 	return parse(pkg, absFilePath, echoExtractor{})
 }

@@ -64,9 +64,30 @@ func paramsType(params []httpapi.TypedParam) string {
 	return "{" + strings.Join(tmp, ", ") + "}"
 }
 
+// tsParamName converts a parameter name to a valid TypeScript identifier.
+func tsParamName(name string) string {
+	name = strings.ReplaceAll(name, "-", "_")
+	if name != "" && name[0] >= '0' && name[0] <= '9' {
+		return "p_" + name
+	}
+	return name
+}
+
+func pathParamsType(params []httpapi.TypedParam) string {
+	tmp := make([]string, len(params))
+	for i, param := range params {
+		tmp[i] = tsParamName(param.Name) + ": " + typeName(param.Type)
+	}
+	return "{" + strings.Join(tmp, ", ") + "}"
+}
+
 func typeIn(a httpapi.Endpoint) string {
 	if hasBodyInput(a) { // JSON mode
-		return "params: " + typeName(a.Contract.InputBody)
+		out := "params: " + typeName(a.Contract.InputBody)
+		if n := len(a.Contract.InputPathParams); n != 0 {
+			out += ", pathParams: " + pathParamsType(a.Contract.InputPathParams)
+		}
+		return out
 	}
 
 	var chunks []string
@@ -90,6 +111,10 @@ func typeIn(a httpapi.Endpoint) string {
 		chunks = append(chunks, "params: "+paramsType(a.Contract.InputQueryParams))
 	}
 
+	if len(a.Contract.InputPathParams) != 0 {
+		chunks = append(chunks, "pathParams: "+pathParamsType(a.Contract.InputPathParams))
+	}
+
 	return strings.Join(chunks, ", ")
 }
 
@@ -107,7 +132,15 @@ func typeOut(a httpapi.Endpoint) string {
 }
 
 func fullUrl(a httpapi.Endpoint) string {
-	return fmt.Sprintf("this.baseURL + %q", a.Url) // basic url
+	// escape characters that are special inside a template literal before
+	// inserting our own ${pathParams.name} interpolations
+	literal := strings.ReplaceAll(a.Url, `\`, `\\`)
+	literal = strings.ReplaceAll(literal, "`", "\\`")
+	literal = strings.ReplaceAll(literal, "${", `\${`)
+	url := httpapi.ExpandPathParams(literal, func(name string) string {
+		return "${pathParams." + tsParamName(name) + "}"
+	})
+	return "this.baseURL + `" + url + "`"
 }
 
 func convertTypedQueryParams(c httpapi.Contract) string {
@@ -249,6 +282,9 @@ func renderTypes(s []httpapi.Endpoint) string {
 		}
 		for _, qp := range api.Contract.InputQueryParams {
 			allTypes = append(allTypes, qp.Type)
+		}
+		for _, pp := range api.Contract.InputPathParams {
+			allTypes = append(allTypes, pp.Type)
 		}
 		if api.Contract.IsReturnStream {
 			hasStream = true

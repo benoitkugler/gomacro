@@ -65,7 +65,7 @@ func (ex echoExtractor) extract(pkg *packages.Package, fi *ast.File) []Endpoint 
 			return true
 		}
 		line := pkg.Fset.Position(callExpr.Pos()).Line
-		comment := newSpecialComment(comments[line])
+		comment, group := newSpecialComment(comments[line])
 
 		if comment == ignore {
 			log.Println("ignoring route at line", line)
@@ -92,6 +92,7 @@ func (ex echoExtractor) extract(pkg *packages.Package, fi *ast.File) []Endpoint 
 
 		body, name, sourcePkg := parseEndpointFunc(handlerNode, pkg)
 		contract := newContractFromEchoBody(sourcePkg, body, name)
+		contract.InputPathParams = extractPathParams(path)
 
 		if hasJWTMiddleware(callExpr) {
 			// add a token=<string> query parameters
@@ -101,7 +102,7 @@ func (ex echoExtractor) extract(pkg *packages.Package, fi *ast.File) []Endpoint 
 			})
 		}
 
-		out = append(out, Endpoint{Url: path, Method: methodName, IsUrlOnly: isUrlOnly, Contract: contract})
+		out = append(out, Endpoint{Url: path, Method: methodName, IsUrlOnly: isUrlOnly, Group: group, Contract: contract})
 
 		return false
 	})

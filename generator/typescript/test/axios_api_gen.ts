@@ -28,7 +28,7 @@ export abstract class AbstractAPI {
 
   /** handler performs the request and handles the error */
   async handler() {
-    const fullUrl = this.baseURL + "/const_url_from_package/";
+    const fullUrl = this.baseURL + `/const_url_from_package/`;
     this.startRequest();
     try {
       await Axios.get(fullUrl, { headers: this.getHeaders() });
@@ -40,7 +40,7 @@ export abstract class AbstractAPI {
 
   /** handle1 performs the request and handles the error */
   async handle1(params: Int) {
-    const fullUrl = this.baseURL + "const_local_url";
+    const fullUrl = this.baseURL + `const_local_url`;
     this.startRequest();
     try {
       const rep: AxiosResponse<string> = await Axios.get(fullUrl, params, {
@@ -54,7 +54,7 @@ export abstract class AbstractAPI {
 
   /** HandleExt performs the request and handles the error */
   async HandleExt(params: Int[] | null) {
-    const fullUrl = this.baseURL + "/const_url_from_inner_package/";
+    const fullUrl = this.baseURL + `/const_url_from_inner_package/`;
     this.startRequest();
     try {
       const rep: AxiosResponse<Record<string, Int[] | null> | null> =
@@ -70,7 +70,7 @@ export abstract class AbstractAPI {
 
   /** handler2 performs the request and handles the error */
   async handler2() {
-    const fullUrl = this.baseURL + "/const_url_from_inner_package/endpoint";
+    const fullUrl = this.baseURL + `/const_url_from_inner_package/endpoint`;
     this.startRequest();
     try {
       const rep: AxiosResponse<controller> = await Axios.post(fullUrl, null, {
@@ -86,7 +86,7 @@ export abstract class AbstractAPI {
   async Anonymous11448752() {
     const fullUrl =
       this.baseURL +
-      "/const_url_from_inner_package/endpoint/entoher/const_local_url";
+      `/const_url_from_inner_package/endpoint/entoher/const_local_url`;
     this.startRequest();
     try {
       await Axios.post(fullUrl, null, { headers: this.getHeaders() });
@@ -98,7 +98,7 @@ export abstract class AbstractAPI {
 
   /** handler3 performs the request and handles the error */
   async handler3() {
-    const fullUrl = this.baseURL + "host/const_url_from_inner_package/";
+    const fullUrl = this.baseURL + `host/const_url_from_inner_package/`;
     this.startRequest();
     try {
       await Axios.post(fullUrl, null, { headers: this.getHeaders() });
@@ -110,7 +110,7 @@ export abstract class AbstractAPI {
 
   /** handler4 performs the request and handles the error */
   async handler4() {
-    const fullUrl = this.baseURL + "hostendpoint";
+    const fullUrl = this.baseURL + `hostendpoint`;
     this.startRequest();
     try {
       await Axios.post(fullUrl, null, { headers: this.getHeaders() });
@@ -122,7 +122,7 @@ export abstract class AbstractAPI {
 
   /** handler5 performs the request and handles the error */
   async handler5() {
-    const fullUrl = this.baseURL + "/string_litteral";
+    const fullUrl = this.baseURL + `/string_litteral`;
     this.startRequest();
     try {
       await Axios.post(fullUrl, null, { headers: this.getHeaders() });
@@ -133,8 +133,8 @@ export abstract class AbstractAPI {
   }
 
   /** handler6 performs the request and handles the error */
-  async handler6() {
-    const fullUrl = this.baseURL + "/with_param/:param";
+  async handler6(pathParams: { param: string }) {
+    const fullUrl = this.baseURL + `/with_param/${pathParams.param}`;
     this.startRequest();
     try {
       await Axios.put(fullUrl, null, { headers: this.getHeaders() });
@@ -149,8 +149,10 @@ export abstract class AbstractAPI {
     formParams: { "int-form-field": Int },
     formValue: Int,
     params: { "my-bool": boolean; "my-int": Int },
+    pathParams: { class: string },
   ) {
-    const fullUrl = this.baseURL + "/special_param_value/:class/route";
+    const fullUrl =
+      this.baseURL + `/special_param_value/${pathParams.class}/route`;
     this.startRequest();
     try {
       const formData = new FormData();
@@ -174,8 +176,10 @@ export abstract class AbstractAPI {
     formParams: { value_1: string },
     file: File,
     params: { query_param1: string; query_param2: string },
+    pathParams: { default: string },
   ) {
-    const fullUrl = this.baseURL + "/special_param_value/:default/route";
+    const fullUrl =
+      this.baseURL + `/special_param_value/${pathParams.default}/route`;
     this.startRequest();
     try {
       const formData = new FormData();
@@ -196,7 +200,7 @@ export abstract class AbstractAPI {
 
   /** handlerFiles performs the request and handles the error */
   async handlerFiles(files: File[]) {
-    const fullUrl = this.baseURL + "/upload_multiple";
+    const fullUrl = this.baseURL + `/upload_multiple`;
     this.startRequest();
     try {
       const formData = new FormData();
@@ -212,7 +216,7 @@ export abstract class AbstractAPI {
 
   /** TopLevel performs the request and handles the error */
   async TopLevel() {
-    const fullUrl = this.baseURL + "/extern function";
+    const fullUrl = this.baseURL + `/extern function`;
     this.startRequest();
     try {
       await Axios.get(fullUrl, { headers: this.getHeaders() });
@@ -224,7 +228,7 @@ export abstract class AbstractAPI {
 
   /** Anonymous11449196 performs the request and handles the error */
   async Anonymous11449196() {
-    const fullUrl = this.baseURL + "/func litteral";
+    const fullUrl = this.baseURL + `/func litteral`;
     this.startRequest();
     try {
       const rep: AxiosResponse<(string[] | null)[] | null> = await Axios.get(
@@ -239,7 +243,7 @@ export abstract class AbstractAPI {
 
   /** handler9 performs the request and handles the error */
   async handler9() {
-    const fullUrl = this.baseURL + "/download";
+    const fullUrl = this.baseURL + `/download`;
     this.startRequest();
     try {
       const rep: AxiosResponse<Blob> = await Axios.post(fullUrl, null, {
@@ -261,7 +265,7 @@ export abstract class AbstractAPI {
 
   /** handler10 performs the request and handles the error */
   async handler10(params: { "param-name": IdDossier }) {
-    const fullUrl = this.baseURL + "/with_generic";
+    const fullUrl = this.baseURL + `/with_generic`;
     this.startRequest();
     try {
       const rep: AxiosResponse<Blob> = await Axios.delete(fullUrl, {
@@ -282,9 +286,9 @@ export abstract class AbstractAPI {
     }
   }
 
-  /** Anonymous11449383 performs the request and handles the error */
-  async Anonymous11449383(params: { token: string }) {
-    const fullUrl = this.baseURL + "/with middleware";
+  /** Anonymous11449540 performs the request and handles the error */
+  async Anonymous11449540(params: { token: string }) {
+    const fullUrl = this.baseURL + `/with middleware`;
     this.startRequest();
     try {
       await Axios.get(fullUrl, {
@@ -299,7 +303,7 @@ export abstract class AbstractAPI {
 
   /** handler11 return a streaming Response (JSON line format) */
   async handler11() {
-    const fullUrl = this.baseURL + "/with_json_stream";
+    const fullUrl = this.baseURL + `/with_json_stream`;
     this.startRequest();
     try {
       const response = await fetch(fullUrl, {
@@ -318,6 +322,6 @@ export abstract class AbstractAPI {
 
   /** Returns an URL with method POST */
   handle1() {
-    return this.baseURL + "/url-only" + ``;
+    return this.baseURL + `/url-only` + ``;
   }
 }

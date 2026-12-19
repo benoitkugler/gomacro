@@ -35,6 +35,7 @@ const (
 	typescriptApiGen   = "typescript/api"
 	typescriptTypesGen = "typescript/types"
 	dartGen            = "dart"
+	dartApiGen         = "dart/api"
 )
 
 var fmts generator.Formatters
@@ -53,11 +54,11 @@ func newAction(value string) (action, error) {
 	m := action{Mode: mode(md), Output: output}
 	switch m.Mode {
 	case goUnionsGen, goSqlcrudGen, goRanddataGen,
-		sqlGen, typescriptApiGen, typescriptTypesGen, dartGen:
+		sqlGen, typescriptApiGen, typescriptTypesGen, dartGen, dartApiGen:
 	default:
 		const usage = `
 		Supported modes : 
-		"go/unions","go/sqlcrud","go/randdata","sql","typescript/api","typescript/types","dart"
+		"go/unions","go/sqlcrud","go/randdata","sql","typescript/api","typescript/types","dart","dart/api"
 	`
 		return action{}, fmt.Errorf("invalid mode %s %s", m.Mode, usage)
 	}
@@ -102,7 +103,7 @@ type outputFile struct {
 }
 
 // special case for dart actions, which are returned for latter processsing
-func runActions(source string, pkg *packages.Package, actions Actions, dartOnly, generateSets bool) (*analysis.Analysis, []outputFile, error) {
+func runActions(source string, pkg *packages.Package, actions Actions, dartOnly, generateSets bool, commonDir string) (*analysis.Analysis, []outputFile, error) {
 	if dartOnly && !actions.hasDart() {
 		return nil, nil, nil
 	}
@@ -161,6 +162,13 @@ func runActions(source string, pkg *packages.Package, actions Actions, dartOnly,
 			hasDart = true
 			// code = generator.WriteDeclarations(dart.Generate(ana))
 			// format = generator.Dart
+		case dartApiGen:
+			fmt.Println("Parsing http routes...")
+			api, apiAnalysis := httpapi.ParseEchoWithAnalysis(ana.Pkg, fullPath)
+			fmt.Println("Done. Generating", len(api), "routes")
+			imports := dart.HttpApiImports(api, apiAnalysis, commonDir, output)
+			code = dart.GenerateHttpApi(api, imports)
+			format = generator.Dart
 		default:
 			panic(act.Mode)
 		}
@@ -266,7 +274,7 @@ func (conf Config) run(dartOnly, generateSets bool) error {
 	for i, file := range files {
 		actions := conf[file]
 		pkg := pkgs[i]
-		dartAna, outs, err := runActions(file, pkg, actions, dartOnly, generateSets)
+		dartAna, outs, err := runActions(file, pkg, actions, dartOnly, generateSets, commonDir)
 		if err != nil {
 			return err
 		}
