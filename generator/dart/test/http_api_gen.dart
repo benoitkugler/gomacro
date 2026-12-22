@@ -5,6 +5,16 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'dart:typed_data';
 
+dynamic _decodeJson(String source) {
+  final json = jsonDecode(source);
+  if (json is Map<String, dynamic>) {
+    if (json.length == 1 && json.containsKey("message")) {
+      throw json["message"] as String;
+    }
+  }
+  return json;
+}
+
 /// Abstract API for the Api group.
 abstract class ApiApi {
   Future<void> handler();
@@ -28,21 +38,20 @@ abstract class ApiApi {
 /// Concrete implementation of ApiApi using package:http.
 class ServerApiApi implements ApiApi {
   final String _baseUrl;
-  final Map<String, String> _auth;
 
-  ServerApiApi({required String baseUrl, required Map<String, String> auth})
-    : _baseUrl = baseUrl,
-      _auth = auth;
+  ServerApiApi({required String baseUrl}) : _baseUrl = baseUrl;
 
   Map<String, String> _getHeaders() {
-    final headers = <String, String>{};
-    headers.addAll(_auth);
-    headers['Content-Type'] = 'application/json';
-    return headers;
+    return {'Content-Type': 'application/json'};
   }
 
   void _checkResponse(http.Response response) {
     if (response.statusCode < 200 || response.statusCode >= 300) {
+      try {
+        _decodeJson(response.body);
+      } on FormatException {
+        // Not a JSON error body: keep the generic error below.
+      }
       throw Exception(
         'Request failed: ${response.statusCode}: ${response.body}',
       );
@@ -52,7 +61,7 @@ class ServerApiApi implements ApiApi {
   /// handler performs the request and handles the error
   @override
   Future<void> handler() async {
-    var uri = Uri.parse("${_baseUrl}/const_url_from_package/");
+    var uri = Uri.parse("$_baseUrl/const_url_from_package/");
 
     final response = await http.get(uri, headers: _getHeaders());
     _checkResponse(response);
@@ -61,7 +70,7 @@ class ServerApiApi implements ApiApi {
   /// handle1 performs the request and handles the error
   @override
   Future<String> handle1({required int params}) async {
-    var uri = Uri.parse("${_baseUrl}const_local_url");
+    var uri = Uri.parse("$_baseUrlconst_local_url");
 
     final response = await http.get(uri, headers: _getHeaders());
     _checkResponse(response);
@@ -75,7 +84,7 @@ class ServerApiApi implements ApiApi {
     required String query1,
     required String query2,
   }) async {
-    var uri = Uri.parse("${_baseUrl}/const_url_from_inner_package/");
+    var uri = Uri.parse("$_baseUrl/const_url_from_inner_package/");
     uri = uri.replace(queryParameters: {"query1": query1, "query2": query2});
     final response = await http.post(
       uri,
@@ -89,7 +98,7 @@ class ServerApiApi implements ApiApi {
   /// handler2 performs the request and handles the error
   @override
   Future<Controller> handler2() async {
-    var uri = Uri.parse("${_baseUrl}/const_url_from_inner_package/endpoint");
+    var uri = Uri.parse("$_baseUrl/const_url_from_inner_package/endpoint");
 
     final response = await http.post(uri, headers: _getHeaders());
     _checkResponse(response);
@@ -100,7 +109,7 @@ class ServerApiApi implements ApiApi {
   @override
   Future<void> anonymous11448752() async {
     var uri = Uri.parse(
-      "${_baseUrl}/const_url_from_inner_package/endpoint/entoher/const_local_url",
+      "$_baseUrl/const_url_from_inner_package/endpoint/entoher/const_local_url",
     );
 
     final response = await http.post(uri, headers: _getHeaders());
@@ -110,7 +119,7 @@ class ServerApiApi implements ApiApi {
   /// handler3 performs the request and handles the error
   @override
   Future<void> handler3() async {
-    var uri = Uri.parse("${_baseUrl}host/const_url_from_inner_package/");
+    var uri = Uri.parse("$_baseUrlhost/const_url_from_inner_package/");
 
     final response = await http.post(uri, headers: _getHeaders());
     _checkResponse(response);
@@ -119,7 +128,7 @@ class ServerApiApi implements ApiApi {
   /// handler4 performs the request and handles the error
   @override
   Future<void> handler4() async {
-    var uri = Uri.parse("${_baseUrl}hostendpoint");
+    var uri = Uri.parse("$_baseUrlhostendpoint");
 
     final response = await http.post(uri, headers: _getHeaders());
     _checkResponse(response);
@@ -128,7 +137,7 @@ class ServerApiApi implements ApiApi {
   /// handler5 performs the request and handles the error
   @override
   Future<void> handler5() async {
-    var uri = Uri.parse("${_baseUrl}/string_litteral");
+    var uri = Uri.parse("$_baseUrl/string_litteral");
 
     final response = await http.post(uri, headers: _getHeaders());
     _checkResponse(response);
@@ -137,7 +146,7 @@ class ServerApiApi implements ApiApi {
   /// handler6 performs the request and handles the error
   @override
   Future<void> handler6({required String param}) async {
-    var uri = Uri.parse("${_baseUrl}/with_param/$param");
+    var uri = Uri.parse("$_baseUrl/with_param/$param");
 
     final response = await http.put(uri, headers: _getHeaders());
     _checkResponse(response);
@@ -146,7 +155,7 @@ class ServerApiApi implements ApiApi {
   /// topLevel performs the request and handles the error
   @override
   Future<void> topLevel() async {
-    var uri = Uri.parse("${_baseUrl}/extern function");
+    var uri = Uri.parse("$_baseUrl/extern function");
 
     final response = await http.get(uri, headers: _getHeaders());
     _checkResponse(response);
@@ -155,7 +164,7 @@ class ServerApiApi implements ApiApi {
   /// anonymous11449196 performs the request and handles the error
   @override
   Future<List<List<String>>> anonymous11449196() async {
-    var uri = Uri.parse("${_baseUrl}/func litteral");
+    var uri = Uri.parse("$_baseUrl/func litteral");
 
     final response = await http.get(uri, headers: _getHeaders());
     _checkResponse(response);
@@ -165,7 +174,7 @@ class ServerApiApi implements ApiApi {
   /// handle1 returns the URL for this endpoint
   @override
   String handle1({required int params}) {
-    return "${_baseUrl}/url-only";
+    return "$_baseUrl/url-only";
   }
 }
 
@@ -179,21 +188,20 @@ abstract class UsersApi {
 /// Concrete implementation of UsersApi using package:http.
 class ServerUsersApi implements UsersApi {
   final String _baseUrl;
-  final Map<String, String> _auth;
 
-  ServerUsersApi({required String baseUrl, required Map<String, String> auth})
-    : _baseUrl = baseUrl,
-      _auth = auth;
+  ServerUsersApi({required String baseUrl}) : _baseUrl = baseUrl;
 
   Map<String, String> _getHeaders() {
-    final headers = <String, String>{};
-    headers.addAll(_auth);
-    headers['Content-Type'] = 'application/json';
-    return headers;
+    return {'Content-Type': 'application/json'};
   }
 
   void _checkResponse(http.Response response) {
     if (response.statusCode < 200 || response.statusCode >= 300) {
+      try {
+        _decodeJson(response.body);
+      } on FormatException {
+        // Not a JSON error body: keep the generic error below.
+      }
       throw Exception(
         'Request failed: ${response.statusCode}: ${response.body}',
       );
@@ -203,7 +211,7 @@ class ServerUsersApi implements UsersApi {
   /// handler9 performs the request and handles the error
   @override
   Future<Uint8List> handler9() async {
-    var uri = Uri.parse("${_baseUrl}/download");
+    var uri = Uri.parse("$_baseUrl/download");
 
     final response = await http.post(uri, headers: _getHeaders());
     _checkResponse(response);
@@ -213,7 +221,7 @@ class ServerUsersApi implements UsersApi {
   /// handler10 performs the request and handles the error
   @override
   Future<Uint8List> handler10({required IdDossier paramName}) async {
-    var uri = Uri.parse("${_baseUrl}/with_generic");
+    var uri = Uri.parse("$_baseUrl/with_generic");
     uri = uri.replace(queryParameters: {"param-name": paramName.toString()});
     final response = await http.delete(uri, headers: _getHeaders());
     _checkResponse(response);
@@ -223,7 +231,7 @@ class ServerUsersApi implements UsersApi {
   /// anonymous11449540 performs the request and handles the error
   @override
   Future<void> anonymous11449540({required String token}) async {
-    var uri = Uri.parse("${_baseUrl}/with middleware");
+    var uri = Uri.parse("$_baseUrl/with middleware");
     uri = uri.replace(queryParameters: {"token": token});
     final response = await http.get(uri, headers: _getHeaders());
     _checkResponse(response);

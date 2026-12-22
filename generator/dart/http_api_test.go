@@ -106,9 +106,13 @@ func TestGenerateHttpApiSimple(t *testing.T) {
 		t.Fatalf("query parameter not added to URI:\n%s", code)
 	}
 
-	// auth and header helpers
-	if !strings.Contains(code, "required Map<String, String> auth") {
-		t.Fatalf("missing auth parameter:\n%s", code)
+	// no generic auth parameter: credentials are explicit route parameters
+	for _, unwanted := range []string{
+		"required Map<String, String> auth", "_auth", "..._auth",
+	} {
+		if strings.Contains(code, unwanted) {
+			t.Fatalf("unexpected generic auth %q:\n%s", unwanted, code)
+		}
 	}
 	if !strings.Contains(code, "_getHeaders()") {
 		t.Fatalf("missing _getHeaders method:\n%s", code)
@@ -151,7 +155,7 @@ func TestDartNamingConvention(t *testing.T) {
 		"required String userId",
 		"required String paramName",
 		"required bool myBool",
-		`"${_baseUrl}/users/$userId"`,
+		"\"$_baseUrl/users/$userId\"",
 		`"param-name": paramName`,
 		`"my_bool": myBool ? 'true' : 'false'`,
 	} {
@@ -381,5 +385,32 @@ func TestGenerateHttpApiNoBodyOnGet(t *testing.T) {
 	}
 	if !strings.Contains(code, "final response = await http.get(uri, headers: _getHeaders())") {
 		t.Fatalf("missing GET call:\n%s", code)
+	}
+}
+
+func TestDartServerErrorHandling(t *testing.T) {
+	apis := []httpapi.Endpoint{
+		{
+			Url:    "/json",
+			Method: "GET",
+			Contract: httpapi.Contract{
+				Name:   "GetJSON",
+				Return: analysis.String,
+			},
+		},
+	}
+	code := GenerateHttpApi(apis, nil)
+
+	for _, want := range []string{
+		`dynamic _decodeJson(String source) {`,
+		`if (json.length == 1 && json.containsKey("message")) {`,
+		`throw json["message"] as String;`,
+		`_decodeJson(response.body);`,
+		`} on FormatException {`,
+		`return stringFromJson(jsonDecode(response.body));`,
+	} {
+		if !strings.Contains(code, want) {
+			t.Fatalf("missing %q:\n%s", want, code)
+		}
 	}
 }
