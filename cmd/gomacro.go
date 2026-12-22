@@ -71,9 +71,16 @@ func newAction(value string) (action, error) {
 
 type Actions []action
 
+// isDartMode reports whether m is one of the Dart generation modes.
+// Keep this as the single source of truth for dart-only handling so the
+// early-return guard and the per-action filter cannot diverge.
+func isDartMode(m mode) bool {
+	return m == dartGen || m == dartApiGen
+}
+
 func (acs Actions) hasDart() bool {
 	for _, ac := range acs {
-		if ac.Mode == dartGen {
+		if isDartMode(ac.Mode) {
 			return true
 		}
 	}
@@ -128,7 +135,7 @@ func runActions(source string, pkg *packages.Package, actions Actions, dartOnly,
 			output = act.Output
 		)
 
-		if dartOnly && act.Mode != dartGen {
+		if dartOnly && !isDartMode(act.Mode) {
 			continue
 		}
 
@@ -247,6 +254,10 @@ func newConfigFromJSON(configFile string) (Config, error) {
 }
 
 func (conf Config) run(dartOnly, generateSets bool) error {
+	if dartOnly {
+		fmt.Println("Ignoring non dart actions.")
+	}
+
 	dartOutputDir := ""
 	if dart, ok := conf["_dart"]; ok {
 		dartOutputDir = dart[0].Output
