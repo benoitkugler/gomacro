@@ -123,9 +123,11 @@ func jsonForMap(ma *an.Map) string {
 
 	// JSON map keys are always string, but it is very convenient
 	// to support int keys (for IDs)
-	keyFromJson := "k as " + keyName
+	keyFromJson := "k"
 	if keyName == "int" {
 		keyFromJson = "int.parse(k)"
+	} else if keyName != "String" {
+		keyFromJson = "k as " + keyName
 	}
 
 	name, id := typeName(ma), jsonID(ma)
@@ -167,9 +169,15 @@ func jsonForStruct(st *an.Struct) string {
 
 	name, id := typeName(st), jsonID(st)
 
+	// empty structs have no fields to read from json
+	var jsonDecl string
+	if len(fieldsFrom) != 0 {
+		jsonDecl = "final json = (json_ as Map<String, dynamic>);"
+	}
+
 	return fmt.Sprintf(`
 	%s %sFromJson(dynamic json_) {
-		final json = (json_ as Map<String, dynamic>);
+		%s
 		return %s(
 			%s
 		);
@@ -181,7 +189,7 @@ func jsonForStruct(st *an.Struct) string {
 		};
 	}
 	
-	`, name, id, name, strings.Join(fieldsFrom, ",\n"),
+	`, name, id, jsonDecl, name, strings.Join(fieldsFrom, ",\n"),
 		id, name, strings.Join(fieldsTo, ",\n"),
 	)
 }
