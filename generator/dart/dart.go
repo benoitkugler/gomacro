@@ -140,8 +140,7 @@ func (buf buffer) generate(typ an.Type, parentOutputFile string) string {
 	case *an.Pointer:
 		panic("pointers not handled by the Dart generator")
 	case *an.Named:
-		decl, importS := buf.codeForNamed(typ)
-		file.add(decl, importS)
+		file.add(buf.codeForNamed(typ))
 	case *an.Basic:
 		decl, importS := buf.codeForBasic(typ)
 		file.add(decl, importS)

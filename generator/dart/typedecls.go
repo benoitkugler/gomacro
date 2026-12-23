@@ -74,7 +74,7 @@ func (buf buffer) jsonHelpersFile(typ an.Type) string {
 	}
 }
 
-func (buf buffer) codeForNamed(typ *an.Named) (gen.Declaration, string) {
+func (buf buffer) codeForNamed(typ *an.Named) gen.Declaration {
 	// type wrapper
 	code := fmt.Sprintf(`
 	// %s
@@ -86,10 +86,11 @@ func (buf buffer) codeForNamed(typ *an.Named) (gen.Declaration, string) {
 	)
 	out := gen.Declaration{ID: typeName(typ), Content: code}
 
-	// recurse for the underlying code
-	importFile := buf.generate(typ.Underlying, buf.linker.GetOutput(typ.Type()))
+	// recurse for the underlying code; its helpers live in another file
+	// (e.g. predefined.dart for basic types) but are not used here.
+	buf.generate(typ.Underlying, buf.linker.GetOutput(typ.Type()))
 
-	return out, importFile
+	return out
 }
 
 func (buf buffer) codeForBasic(typ *an.Basic) (gen.Declaration, string) {

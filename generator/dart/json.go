@@ -118,6 +118,19 @@ func jsonForArray(l *an.Array) string {
 	`, name, id, elemID, id, name, elemID)
 }
 
+// isStringType reports whether typ is Dart's String (or a typedef alias of it),
+// which needs no cast when extracted from a JSON map key.
+func isStringType(typ an.Type) bool {
+	switch typ := typ.(type) {
+	case *an.Basic:
+		return typ.Kind() == an.BKString
+	case *an.Named:
+		return isStringType(typ.Underlying)
+	default:
+		return false
+	}
+}
+
 func jsonForMap(ma *an.Map) string {
 	keyName, keyID := typeName(ma.Key), jsonID(ma.Key)
 
@@ -126,7 +139,7 @@ func jsonForMap(ma *an.Map) string {
 	keyFromJson := "k"
 	if keyName == "int" {
 		keyFromJson = "int.parse(k)"
-	} else if keyName != "String" {
+	} else if !isStringType(ma.Key) {
 		keyFromJson = "k as " + keyName
 	}
 
