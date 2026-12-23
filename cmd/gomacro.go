@@ -109,8 +109,8 @@ type outputFile struct {
 	content string
 }
 
-// special case for dart actions, which are returned for latter processsing
-func runActions(source string, pkg *packages.Package, actions Actions, dartOnly, generateSets bool, commonDir string) (*analysis.Analysis, []outputFile, error) {
+// special case for dart actions, whose analyses are returned for latter processsing
+func runActions(source string, pkg *packages.Package, actions Actions, dartOnly, generateSets bool, commonDir string) ([]*analysis.Analysis, []outputFile, error) {
 	if dartOnly && !actions.hasDart() {
 		return nil, nil, nil
 	}
@@ -126,8 +126,10 @@ func runActions(source string, pkg *packages.Package, actions Actions, dartOnly,
 
 	fmt.Println("Code analysis completed. Running actions..")
 
-	hasDart := false
-	var outs []outputFile
+	var (
+		dartAnas []*analysis.Analysis
+		outs     []outputFile
+	)
 	for _, act := range actions {
 		var (
 			code   string
@@ -166,9 +168,7 @@ func runActions(source string, pkg *packages.Package, actions Actions, dartOnly,
 			}
 			format = generator.TypeScript
 		case dartGen:
-			hasDart = true
-			// code = generator.WriteDeclarations(dart.Generate(ana))
-			// format = generator.Dart
+			dartAnas = append(dartAnas, ana)
 		case dartApiGen:
 			fmt.Println("Parsing http routes...")
 			api, apiAnalysis := httpapi.ParseEchoWithAnalysis(ana.Pkg, fullPath)
@@ -176,6 +176,8 @@ func runActions(source string, pkg *packages.Package, actions Actions, dartOnly,
 			imports := dart.HttpApiImports(api, apiAnalysis, commonDir, output)
 			code = dart.GenerateHttpApi(api, imports)
 			format = generator.Dart
+			// the types used by the routes are generated alongside the API
+			dartAnas = append(dartAnas, apiAnalysis)
 		default:
 			panic(act.Mode)
 		}
@@ -184,10 +186,7 @@ func runActions(source string, pkg *packages.Package, actions Actions, dartOnly,
 			outs = append(outs, outputFile{format: format, file: output, content: code})
 		}
 	}
-	if hasDart {
-		return ana, outs, nil
-	}
-	return nil, outs, nil
+	return dartAnas, outs, nil
 }
 
 func saveOutputs(commonDir, dartOutputDir string, dartAnalysis []*analysis.Analysis, outputs []outputFile) error {
@@ -285,14 +284,12 @@ func (conf Config) run(dartOnly, generateSets bool) error {
 	for i, file := range files {
 		actions := conf[file]
 		pkg := pkgs[i]
-		dartAna, outs, err := runActions(file, pkg, actions, dartOnly, generateSets, commonDir)
+		fileDartAnas, outs, err := runActions(file, pkg, actions, dartOnly, generateSets, commonDir)
 		if err != nil {
 			return err
 		}
 		allOutputs = append(allOutputs, outs...)
-		if dartAna != nil {
-			dartAnas = append(dartAnas, dartAna)
-		}
+		dartAnas = append(dartAnas, fileDartAnas...)
 	}
 
 	return saveOutputs(commonDir, dartOutputDir, dartAnas, allOutputs)

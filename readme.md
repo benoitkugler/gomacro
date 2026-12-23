@@ -18,6 +18,8 @@ Provide a go source file as input, followed by the desired generation mode in th
 
 `./gomacro myinput.go sql:ouput.sql`
 
+For Dart, `dart/api:<file>` automatically generates the types and JSON helpers used by the HTTP routes in addition to the API client. In config mode, the `_dart` pseudo-action sets the output directory for these generated type files (it should match the directory of the API output file so that its imports resolve); the `dart` mode may still be used to generate additional types not referenced by routes.
+
 ## Module overview
 
 ### `analysis`
